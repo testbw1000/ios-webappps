@@ -21,8 +21,9 @@ jobs:
       - name: Package unsigned IPA
         run: |
           mkdir -p build/ipa/Payload
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name ShortcutBrowser.app -path '*Release-iphoneos*' | head -n 1)
+          APP=$(find . -type d -name ShortcutBrowser.app -path '*Release-iphoneos*' | head -n 1)
           echo "Found app at: $APP"
+          if [ -z "$APP" ]; then echo "Could not find built app" && exit 1; fi
           cp -R "$APP" build/ipa/Payload/
           cd build/ipa
           zip -qr ../ShortcutBrowser.ipa Payload
