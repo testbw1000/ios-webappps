@@ -16,12 +16,14 @@ jobs:
         run: xcodebuild -version
 
       - name: Build unsigned app
-        run: xcodebuild -project ShortcutBrowser/ShortcutBrowser.xcodeproj -target ShortcutBrowser -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" build
+        run: xcodebuild -project ShortcutBrowser/ShortcutBrowser.xcodeproj -target ShortcutBrowser -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" build
 
       - name: Package unsigned IPA
         run: |
           mkdir -p build/ipa/Payload
-          cp -R build/DerivedData/Build/Products/Release-iphoneos/ShortcutBrowser.app build/ipa/Payload/
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name ShortcutBrowser.app -path '*Release-iphoneos*' | head -n 1)
+          echo "Found app at: $APP"
+          cp -R "$APP" build/ipa/Payload/
           cd build/ipa
           zip -qr ../ShortcutBrowser.ipa Payload
 
